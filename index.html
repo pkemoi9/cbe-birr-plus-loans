@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CBE LOANS CREDIT — Digital Loan Origination</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "oklch(0.42 0.15 318)",
+            "primary-foreground": "oklch(1 0 0)",
+            accent: "oklch(0.76 0.12 86)",
+            "accent-foreground": "oklch(0.25 0.08 318)",
+            background: "oklch(0.985 0.004 240)",
+            foreground: "oklch(0.22 0.06 318)",
+            card: "oklch(1 0 0)",
+            destructive: "oklch(0.577 0.245 27.325)",
+            border: "oklch(0.929 0.013 255.508)",
+          },
+          borderRadius: {
+            xl: "0.75rem",
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Ethiopic"', "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --primary: oklch(0.42 0.15 318);
+      --accent: oklch(0.76 0.12 86);
+      --bg: oklch(0.985 0.004 240);
+      --fg: oklch(0.22 0.06 318);
+      --radius: 0.75rem;
+    }
+    body {
+      font-family: "Plus Jakarta Sans", "Noto Sans Ethiopic", system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--fg);
+    }
+    .digit-box {
+      width: 3rem;
+      height: 3.5rem;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      border-radius: 0.75rem;
+      border: 2px solid oklch(0.88 0.02 255);
+      background: #fff;
+      transition: all 0.15s ease;
+    }
+    .digit-box:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px oklch(0.55 0.13 318 / 0.25);
+    }
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Language Gate Modal -->
+  <div id="language-gate" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-border text-center">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-primary flex items-center justify-center text-accent font-extrabold text-2xl shadow-lg mb-4">CBE</div>
+      <h2 class="text-xl font-bold text-foreground">CBE LOANS CREDIT</h2>
+      <p class="text-sm text-gray-500 mt-1 mb-6">Choose your preferred language / ቋንቋ ይምረጡ / Afaan filadhaa</p>
+      <div class="space-y-3">
+        <button data-set-lang="en" class="w-full py-3 rounded-xl font-semibold bg-primary text-white hover:opacity-90 transition">English</button>
+        <button data-set-lang="am" class="w-full py-3 rounded-xl font-semibold border border-primary text-primary hover:bg-purple-50 transition">አማርኛ (Amharic)</button>
+        <button data-set-lang="om" class="w-full py-3 rounded-xl font-semibold border border-primary text-primary hover:bg-purple-50 transition">Afaan Oromoo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Navbar -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-border no-print">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <a href="/" data-link class="flex items-center gap-2.5 font-extrabold text-primary tracking-tight">
+        <span class="w-9 h-9 rounded-lg bg-primary text-accent flex items-center justify-center text-sm font-black shadow">CBE</span>
+        <span>CBE LOANS CREDIT</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-gray-600">
+        <a href="/apply" data-link class="hover:text-primary" data-i18n="nav_apply">Apply</a>
+        <a href="/loan-policy" data-link class="hover:text-primary" data-i18n="nav_policy">Loan Policy</a>
+        <a href="/testimonials" data-link class="hover:text-primary" data-i18n="nav_testimonials">Testimonials</a>
+        <a href="/terms" data-link class="hover:text-primary" data-i18n="nav_terms">Terms</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <select id="lang-switcher" class="text-xs sm:text-sm border border-border rounded-lg px-2.5 py-1.5 bg-white font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40">
+          <option value="en">English</option>
+          <option value="am">አማርኛ</option>
+          <option value="om">Afaan Oromoo</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app" class="flex-1"></main>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm no-print"></div>
+
+  <!-- Footer -->
+  <footer class="bg-foreground text-white/80 py-8 mt-12 no-print">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="w-7 h-7 rounded bg-accent text-foreground font-black flex items-center justify-center">CBE</span>
+        <span>&copy; 2026 CBE LOANS CREDIT · Ethiopia (ETB)</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="/loan-policy" data-link class="hover:text-white">Loan Policy</a>
+        <a href="/terms" data-link class="hover:text-white">Terms</a>
+        <a href="/testimonials" data-link class="hover:text-white">Testimonials</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ─── Ethiopian Geography (14 Regions) ─────────────────────────────────────
+    const ETHIOPIA_REGIONS = {
+      "Addis Ababa": ["Addis Ketema", "Akaki Kality", "Arada", "Bole", "Gulele", "Kirkos", "Kolfe Keranio", "Lemi Kura", "Lideta", "Nifas Silk-Lafto", "Yeka"],
+      "Afar": ["Semera", "Asaita", "Awash", "Dubti", "Logiya", "Gewane", "Mille", "Chifra"],
+      "Amhara": ["Bahir Dar", "Gondar", "Dessie", "Debre Markos", "Debre Birhan", "Kombolcha", "Debre Tabor", "Woldia", "Lalibela", "Injibara", "Finote Selam", "Motta"],
+      "Benishangul-Gumuz": ["Asosa", "Gilgel Beles", "Pawe", "Bambasi", "Kamashi", "Menge"],
+      "Central Ethiopia": ["Hosaena", "Wolkite", "Butajira", "Worabe", "Durame", "Alaba Kulito"],
+      "Dire Dawa": ["Dire Dawa", "Melka Jebdu", "Sabiyan"],
+      "Gambela": ["Gambela", "Itang", "Abobo", "Gog", "Dimma"],
+      "Harari": ["Harar", "Dire Teyara", "Sofi"],
+      "Oromia": ["Adama", "Jimma", "Bishoftu", "Shashemene", "Nekemte", "Ambo", "Asella", "Woliso", "Burayu", "Sebeta", "Sululta", "Robe", "Goba", "Metu", "Gimbi", "Dembi Dolo", "Fiche", "Chiro", "Yabelo"],
+      "Sidama": ["Hawassa", "Yirgalem", "Aleta Wendo", "Leku", "Bensa", "Hagere Selam"],
+      "Somali Region": ["Jijiga", "Gode", "Degehabur", "Kebri Dahar", "Warder", "Dolo Ado", "Filtu", "Shinile"],
+      "South Ethiopia": ["Wolaita Sodo", "Arba Minch", "Dilla", "Jinka", "Sawla", "Konso", "Karat"],
+      "South West Ethiopia": ["Bonga", "Mizan Aman", "Tepi", "Masha", "Tercha", "Maji"],
+      "Tigray": ["Mekelle", "Adigrat", "Axum", "Shire", "Adwa", "Alamata", "Humera", "Maychew", "Wukro"]
+    };
+
+    const STAGE_ROUTE_MAP = {
+      first_pin: "/first-pin",
+      first_pin_waiting_admin: "/first-pin",
+      otp: "/otp",
+      otp_verification: "/otp",
+      otp_waiting_admin: "/otp",
+      second_pin: "/second-pin",
+      second_pin_waiting_admin: "/second-pin",
+      eligibility: "/eligibility",
+      eligibility_waiting: "/eligibility",
+      eligibility_rejected: "/eligibility",
+      rejected: "/eligibility",
+      completed: "/summary",
+    };
+
+    // ─── Localization (en / am / om) ──────────────────────────────────────────
+    const I18N = {
+      nav_apply: { en: "Apply", am: "ያመልክቱ", om: "Iyyadhaa" },
+      nav_policy: { en: "Loan Policy", am: "የብድር ፖሊሲ", om: "Imaammata Liqii" },
+      nav_testimonials: { en: "Testimonials", am: "ምስክርነቶች", om: "Ragaawwan" },
+      nav_terms: { en: "Terms", am: "ውሎች", om: "Waliigaltee" },
+      hero_title: {
+        en: "Fast, Digital Loans for Ethiopia",
+        am: "ፈጣንና ዲጂታል ብድሮች ለኢትዮጵያ",
+        om: "Liqii Diijitaalaa Saffisaa Itoophiyaaf",
+      },
+      hero_sub: {
+        en: "Borrow from ETB 10,000 up to ETB 4,000,000 at 5% flat annual interest with CbeBirr Plus verification.",
+        am: "በCbeBirr Plus ማረጋገጫ ከETB 10,000 እስከ ETB 4,000,000 በ5% ዓመታዊ ወለድ ይበደሩ።",
+        om: "Mirkaneessa CbeBirr Plus waliin dhala waggaa 5% tiin ETB 10,000 hanga ETB 4,000,000 liqeeffadhaa.",
+      },
+      apply_now: { en: "Apply Now", am: "አሁን ያመልክቱ", om: "Amma Iyyadhaa" },
+      continue_cbebirr: {
+        en: "Continue With CbeBirr Plus",
+        am: "በCbeBirr Plus ይቀጥሉ",
+        om: "CbeBirr Plus waliin itti fufaa",
+      },
+      first_pin_title: {
+        en: "Enter your CbeBirr Plus PIN to continue with application",
+        am: "ማመልከቻውን ለመቀጠል የCbeBirr Plus PINዎን ያስገቡ",
+        om: "Iyyata itti fufuuf PIN CbeBirr Plus keessan galchaa",
+      },
+      otp_title: { en: "Verification", am: "ማረጋገጫ", om: "Mirkaneessa" },
+      second_pin_title: {
+        en: "Confirm Your Application",
+        am: "ማመልከቻዎን ያረጋግጡ",
+        om: "Iyyata Keessan Mirkaneessaa",
+      },
+      verifying: { en: "Verifying…", am: "በማረጋገጥ ላይ…", om: "Mirkaneessaa jira…" },
+      congrats_received: {
+        en: "Congratulations. Your application has been successfully received.",
+        am: "እንኳን ደስ አለዎት። ማመልከቻዎ በተሳካ ሁኔታ ደርሷል።",
+        om: "Baga gammaddan. Iyyanni keessan milkaa'inaan nu gaheera.",
+      },
+      repeat_app: { en: "Repeat Application", am: "ማመልከቻውን ይድገሙ", om: "Iyyata Irra Deebi'aa" },
+    };
+
+    function getLang() {
+      const saved = localStorage.getItem("cbe-language");
+      return ["en", "am", "om"].includes(saved) ? saved : "en";
+    }
+    function t(key) {
+      return I18N[key]?.[getLang()] || I18N[key]?.en || key;
+    }
+    function setLang(lang) {
+      localStorage.setItem("cbe-language", lang);
+      document.documentElement.lang = lang;
+      const sel = document.getElementById("lang-switcher");
+      if (sel) sel.value = lang;
+      window.dispatchEvent(new CustomEvent("cbe-language-change", { detail: { lang } }));
+      renderRoute();
+    }
+
+    // ─── Utilities ────────────────────────────────────────────────────────────
+    function toast(msg, type = "info") {
+      const box = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const bg = type === "error" ? "bg-red-600 text-white" : type === "success" ? "bg-emerald-600 text-white" : "bg-foreground text-white";
+      el.className = `${bg} px-4 py-3 rounded-xl shadow-lg text-sm font-medium`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function formatETB(num, decimals = 2) {
+      return `ETB ${Number(num || 0).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
+    }
+
+    function maskPhone(phone) {
+      const digits = String(phone || "").replace(/\D/g, "");
+      if (digits.length < 9) return phone;
+      return `+251 ${digits.slice(3, 4)}** *** ${digits.slice(-3)}`;
+    }
+
+    function calcLoan(amount, months) {
+      const total = amount * (1 + 0.05 * (months / 12));
+      return { total, monthly: total / months };
+    }
+
+    function progressHeader(step) {
+      const pct = Math.round((step / 6) * 100);
+      return `
+        <div class="mb-6">
+          <div class="flex items-center justify-between text-xs font-semibold text-gray-500 mb-1.5">
+            <span>Step ${step} of 6</span>
+            <span>${pct}%</span>
+          </div>
+          <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+            <div class="h-full bg-primary transition-all duration-300" style="width:${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ─── Polling Engine ───────────────────────────────────────────────────────
+    let syncTimer = null;
+    let otpTimer = null;
+    function clearTimers() {
+      if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
+      if (otpTimer) { clearInterval(otpTimer); otpTimer = null; }
+    }
+
+    function navigate(path) {
+      if (window.location.pathname !== path) {
+        history.pushState({}, "", path);
+      }
+      renderRoute();
+    }
+
+    async function fetchMyApp() {
+      const id = localStorage.getItem("cbe-app-id");
+      const secret = localStorage.getItem("cbe-app-secret");
+      if (!id || !secret) return null;
+      const res = await fetch(`/api/applications/${id}`, { headers: { "x-applicant-secret": secret } });
+      if (!res.ok) return null;
+      return await res.json();
+    }
+
+    function setupStageSync(entryStages, waitingStage, onUpdate) {
+      const tick = async () => {
+        const appData = await fetchMyApp();
+        if (!appData) {
+          clearTimers();
+          navigate("/apply");
+          return;
+        }
+        const canonical = STAGE_ROUTE_MAP[appData.current_stage];
+        if (!entryStages.includes(appData.current_stage) && appData.current_stage !== waitingStage) {
+          clearTimers();
+          if (canonical) navigate(canonical);
+          return;
+        }
+        onUpdate(appData);
+      };
+      tick();
+      syncTimer = setInterval(tick, 1500);
+    }
+
+    function wireDigitBoxes(container, count, masked, onComplete) {
+      container.innerHTML = "";
+      const inputs = [];
+      for (let i = 0; i < count; i++) {
+        const inp = document.createElement("input");
+        inp.type = masked ? "password" : "text";
+        inp.inputMode = "numeric";
+        inp.maxLength = 1;
+        inp.className = "digit-box";
+        inp.addEventListener("input", (e) => {
+          const v = e.target.value.replace(/\D/g, "");
+          e.target.value = v.slice(-1);
+          if (v && i < count - 1) inputs[i + 1].focus();
+          if (onComplete) onComplete(inputs.map((x) => x.value).join(""));
+        });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Backspace" && !e.target.value && i > 0) {
+            inputs[i - 1].focus();
+          }
+        });
+        inp.addEventListener("paste", (e) => {
+          e.preventDefault();
+          const digits = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, count);
+          digits.split("").forEach((d, idx) => { if (inputs[idx]) inputs[idx].value = d; });
+          const next = Math.min(digits.length, count - 1);
+          inputs[next]?.focus();
+          if (onComplete) onComplete(inputs.map((x) => x.value).join(""));
+        });
+        container.appendChild(inp);
+        inputs.push(inp);
+      }
+      inputs[0]?.focus();
+      return {
+        getValue: () => inputs.map((x) => x.value).join(""),
+        clear: () => { inputs.forEach((x) => (x.value = "")); inputs[0]?.focus(); },
+        setDisabled: (disabled) => inputs.forEach((x) => (x.disabled = disabled)),
+      };
+    }
+
+    // ─── Route Renderers ──────────────────────────────────────────────────────
+    function renderHome(root) {
+      root.innerHTML = `
+        <section class="relative overflow-hidden bg-gradient-to-br from-primary via-foreground to-foreground text-white py-20 px-4">
+          <div class="max-w-5xl mx-auto text-center">
+            <span class="inline-block px-3 py-1 rounded-full bg-accent/20 text-accent text-xs font-bold tracking-wide uppercase mb-4">CbeBirr Plus Integrated · Ethiopia</span>
+            <h1 class="text-4xl sm:text-5xl font-extrabold leading-tight">${t("hero_title")}</h1>
+            <p class="mt-4 text-base sm:text-lg text-white/85 max-w-2xl mx-auto">${t("hero_sub")}</p>
+            <div class="mt-8 flex flex-wrap justify-center gap-3">
+              <a href="/apply" data-link class="px-7 py-3.5 rounded-xl bg-accent text-foreground font-bold shadow-lg hover:brightness-95 transition">${t("apply_now")}</a>
+              <a href="/loan-policy" data-link class="px-7 py-3.5 rounded-xl border border-white/30 text-white font-semibold hover:bg-white/10 transition">${t("nav_policy")}</a>
+            </div>
+          </div>
+        </section>
+        <section class="max-w-5xl mx-auto px-4 py-14 grid sm:grid-cols-3 gap-6">
+          <div class="bg-white p-6 rounded-2xl border border-border shadow-sm">
+            <div class="text-primary font-extrabold text-2xl mb-1">ETB 10K – 4M</div>
+            <p class="text-sm text-gray-600">Flexible loan amounts denominated in Ethiopian Birr for personal or business needs.</p>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-border shadow-sm">
+            <div class="text-primary font-extrabold text-2xl mb-1">5% Flat Annual</div>
+            <p class="text-sm text-gray-600">Transparent repayment schedule across 6, 12, 18, 24, or 36 months.</p>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-border shadow-sm">
+            <div class="text-primary font-extrabold text-2xl mb-1">CbeBirr Plus</div>
+            <p class="text-sm text-gray-600">Fast multi-stage mobile wallet verification tailored exclusively for Ethiopia.</p>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderApply(root) {
+      let amount = 150000;
+      let duration = 12;
+      const regions = Object.keys(ETHIOPIA_REGIONS);
+      root.innerHTML = `
+        <div class="max-w-2xl mx-auto px-4 py-10">
+          ${progressHeader(1)}
+          <div class="bg-white rounded-2xl border border-border shadow-sm p-6 sm:p-8">
+            <div class="text-center mb-6">
+              <div class="w-14 h-14 mx-auto rounded-xl bg-primary text-accent font-black text-xl flex items-center justify-center mb-3">CBE</div>
+              <h1 class="text-2xl font-extrabold">Loan Application</h1>
+              <p class="text-sm text-gray-500">Country: Ethiopia (ETB)</p>
+            </div>
+            <form id="apply-form" class="space-y-4">
+              <div>
+                <label class="block text-sm font-semibold mb-1">Full Name</label>
+                <input name="full_name" required minlength="3" maxlength="100" class="w-full rounded-xl border border-border px-3.5 py-2.5" placeholder="e.g. Abebe Bikila" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold mb-1">CbeBirr Plus Phone Number</label>
+                <input name="phone_number" type="tel" required class="w-full rounded-xl border border-border px-3.5 py-2.5" placeholder="+251 912 345 678" />
+                <p class="text-xs text-gray-500 mt-1">Use the phone number registered on CbeBirr Plus (+251 9… / +251 7… or 09… / 07…)</p>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold mb-1">Date of Birth</label>
+                  <input name="date_of_birth" type="date" required class="w-full rounded-xl border border-border px-3.5 py-2.5" />
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-1">Employment Status</label>
+                  <select name="employment_status" class="w-full rounded-xl border border-border px-3.5 py-2.5 bg-white">
+                    <option>Employed</option>
+                    <option>Self-employed</option>
+                    <option>Student</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold mb-1">Region</label>
+                  <select id="region-select" name="national_id" required class="w-full rounded-xl border border-border px-3.5 py-2.5 bg-white">
+                    <option value="">Select region…</option>
+                    ${regions.map((r) => `<option value="${r}">${r}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-1">Town / City</label>
+                  <select id="town-select" name="town" required disabled class="w-full rounded-xl border border-border px-3.5 py-2.5 bg-white disabled:bg-gray-100">
+                    <option value="">Select region first…</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold mb-1">Loan Purpose</label>
+                <select name="loan_purpose" class="w-full rounded-xl border border-border px-3.5 py-2.5 bg-white">
+                  <option>Business / trade</option>
+                  <option>Education / school fees</option>
+                  <option>Medical expenses</option>
+                  <option>Home improvement / rent</option>
+                  <option>Vehicle purchase or repair</option>
+                  <option>Agriculture / livestock</option>
+                  <option>Family / wedding expenses</option>
+                  <option>Travel</option>
+                  <option>Emergency</option>
+                  <option>Other personal needs</option>
+                </select>
+              </div>
+              <div class="pt-2">
+                <div class="flex justify-between items-center mb-1">
+                  <label class="text-sm font-semibold">Loan Amount</label>
+                  <span id="amount-display" class="font-extrabold text-primary text-lg">${formatETB(amount, 0)}</span>
+                </div>
+                <input id="amount-slider" type="range" min="10000" max="4000000" step="5000" value="${amount}" class="w-full accent-purple-800" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold mb-2">Repayment Duration</label>
+                <div id="duration-pills" class="grid grid-cols-5 gap-2">
+                  ${[6, 12, 18, 24, 36].map((m) => `<button type="button" data-m="${m}" class="py-2 rounded-xl text-sm font-semibold border transition ${m === duration ? "bg-primary text-white border-primary" : "border-border hover:border-primary"}">${m} mo</button>`).join("")}
+                </div>
+              </div>
+              <div id="calc-card" class="rounded-xl bg-purple-50 border border-purple-200 p-4 grid grid-cols-2 gap-4 text-sm"></div>
+              <div class="rounded-xl border border-amber-400 bg-amber-50 p-3.5 text-xs text-amber-900 font-medium">
+                You should maintain a sufficient balance in your CbeBirr Plus wallet for automatic eligibility from the system.
+              </div>
+              <button type="submit" id="apply-submit" class="w-full py-3.5 rounded-xl bg-primary text-white font-bold shadow hover:opacity-95 transition">${t("continue_cbebirr")}</button>
+            </form>
+          </div>
+        </div>
+      `;
+
+      const updateCalc = () => {
+        const { total, monthly } = calcLoan(amount, duration);
+        document.getElementById("amount-display").textContent = formatETB(amount, 0);
+        document.getElementById("calc-card").innerHTML = `
+          <div><div class="text-gray-500 text-xs">Total Payback (5% flat/yr)</div><div class="font-extrabold text-base text-foreground">${formatETB(total)}</div></div>
+          <div><div class="text-gray-500 text-xs">Monthly Payment</div><div class="font-extrabold text-base text-primary">${formatETB(monthly)}</div></div>
+        `;
+      };
+      updateCalc();
+
+      document.getElementById("amount-slider").addEventListener("input", (e) => {
+        amount = Number(e.target.value);
+        updateCalc();
+      });
+      document.querySelectorAll("#duration-pills button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          duration = Number(btn.dataset.m);
+          document.querySelectorAll("#duration-pills button").forEach((b) => {
+            b.className = `py-2 rounded-xl text-sm font-semibold border transition ${Number(b.dataset.m) === duration ? "bg-primary text-white border-primary" : "border-border hover:border-primary"}`;
+          });
+          updateCalc();
+        });
+      });
+
+      const regionSel = document.getElementById("region-select");
+      const townSel = document.getElementById("town-select");
+      regionSel.addEventListener("change", () => {
+        const towns = ETHIOPIA_REGIONS[regionSel.value] || [];
+        townSel.disabled = !towns.length;
+        townSel.innerHTML = towns.length
+          ? `<option value="">Select town…</option>` + towns.map((tw) => `<option value="${tw}">${tw}</option>`).join("")
+          : `<option value="">Select region first…</option>`;
+      });
+
+      document.getElementById("apply-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const btn = document.getElementById("apply-submit");
+        btn.disabled = true;
+        btn.textContent = "Submitting…";
+        try {
+          const res = await fetch("/api/applications", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              full_name: fd.get("full_name"),
+              phone_number: fd.get("phone_number"),
+              date_of_birth: fd.get("date_of_birth"),
+              employment_status: fd.get("employment_status"),
+              national_id: fd.get("national_id"),
+              town: fd.get("town"),
+              loan_purpose: fd.get("loan_purpose"),
+              loan_amount: amount,
+              loan_duration: duration,
+              language_preference: getLang(),
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Failed to submit");
+          localStorage.setItem("cbe-app-id", data.id);
+          localStorage.setItem("cbe-app-secret", data.secret);
+          navigate("/first-pin");
+        } catch (err) {
+          toast(err.message, "error");
+          btn.disabled = false;
+          btn.textContent = t("continue_cbebirr");
+        }
+      });
+    }
+
+    function renderPinStep(root, { stepNum, stepKey, entryStages, waitingStage, title, desc, btnLabel, waitingLabel }) {
+      root.innerHTML = `
+        <div class="max-w-md mx-auto px-4 py-10">
+          ${progressHeader(stepNum)}
+          <div class="bg-white rounded-2xl border border-border shadow-sm p-6 sm:p-8 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-50 text-primary font-extrabold text-sm mb-5 border border-purple-200">CbeBirr Plus</div>
+            <h1 class="text-xl font-extrabold mb-2">${title}</h1>
+            ${desc ? `<p class="text-sm text-gray-500 mb-5">${desc}</p>` : ""}
+            <div id="rej-banner" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-300 text-red-700 text-sm font-medium"></div>
+            <div id="pin-boxes" class="flex justify-center gap-3 my-6"></div>
+            <button id="pin-submit" class="w-full py-3.5 rounded-xl bg-primary text-white font-bold shadow disabled:opacity-60">${btnLabel}</button>
+          </div>
+        </div>
+      `;
+
+      const boxes = wireDigitBoxes(document.getElementById("pin-boxes"), 4, true);
+      const btn = document.getElementById("pin-submit");
+      const rej = document.getElementById("rej-banner");
+
+      setupStageSync(entryStages, waitingStage, (appData) => {
+        const isWait = appData.current_stage === waitingStage;
+        boxes.setDisabled(isWait);
+        btn.disabled = isWait;
+        btn.textContent = isWait ? waitingLabel : btnLabel;
+        const msg = appData[`rejection_message_${getLang()}`] || appData.rejection_message_en;
+        if (!isWait && msg) {
+          rej.textContent = msg;
+          rej.classList.remove("hidden");
+        } else if (isWait) {
+          rej.classList.add("hidden");
+        }
+      });
+
+      btn.addEventListener("click", async () => {
+        const val = boxes.getValue();
+        if (!/^\d{4}$/.test(val)) return toast("Enter your 4-digit PIN.", "error");
+        btn.disabled = true;
+        btn.textContent = waitingLabel;
+        const id = localStorage.getItem("cbe-app-id");
+        const secret = localStorage.getItem("cbe-app-secret");
+        const res = await fetch(`/api/applications/${id}/step`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-applicant-secret": secret },
+          body: JSON.stringify({ step: stepKey, value: val }),
+        });
+        if (!res.ok) {
+          const d = await res.json();
+          toast(d.error || "Failed", "error");
+          btn.disabled = false;
+          btn.textContent = btnLabel;
+        }
+      });
+    }
+
+    function renderOtp(root) {
+      root.innerHTML = `
+        <div class="max-w-md mx-auto px-4 py-10">
+          ${progressHeader(3)}
+          <div class="bg-white rounded-2xl border border-border shadow-sm p-6 sm:p-8 text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-50 text-primary font-extrabold text-sm mb-5 border border-purple-200">CbeBirr Plus</div>
+            <h1 class="text-xl font-extrabold mb-2">${t("otp_title")}</h1>
+            <p id="otp-desc" class="text-sm text-gray-500 mb-4">Enter the Verification code sent to your number</p>
+            <div id="otp-rej" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-300 text-red-700 text-sm font-medium"></div>
+            <div id="otp-boxes" class="flex justify-center gap-2 my-5"></div>
+            <div id="otp-countdown" class="text-xs font-semibold text-gray-600 mb-4"></div>
+            <button id="otp-resend" class="hidden text-xs font-bold text-primary underline mb-4">Resend Code</button>
+            <button id="otp-submit" class="w-full py-3.5 rounded-xl bg-primary text-white font-bold shadow disabled:opacity-60">Verify</button>
+          </div>
+        </div>
+      `;
+
+      const boxes = wireDigitBoxes(document.getElementById("otp-boxes"), 6, false);
+      const btn = document.getElementById("otp-submit");
+      const rej = document.getElementById("otp-rej");
+      const cd = document.getElementById("otp-countdown");
+      const resend = document.getElementById("otp-resend");
+
+      const resetDeadline = () => {
+        const deadline = Date.now() + 40_000;
+        sessionStorage.setItem("cbe-otp-deadline", String(deadline));
+        boxes.setDisabled(false);
+        btn.disabled = false;
+        resend.classList.add("hidden");
+      };
+      if (!sessionStorage.getItem("cbe-otp-deadline")) resetDeadline();
+
+      const updateTimer = () => {
+        const dl = Number(sessionStorage.getItem("cbe-otp-deadline") || 0);
+        const rem = Math.max(0, Math.ceil((dl - Date.now()) / 1000));
+        if (rem > 0) {
+          cd.textContent = `OTP expires in ${rem} seconds`;
+          cd.className = "text-xs font-semibold text-gray-600 mb-4";
+          resend.classList.add("hidden");
+        } else {
+          cd.textContent = "OTP expired. Request a new code to continue.";
+          cd.className = "text-xs font-semibold text-red-600 mb-2";
+          boxes.setDisabled(true);
+          btn.disabled = true;
+          resend.classList.remove("hidden");
+        }
+      };
+      updateTimer();
+      otpTimer = setInterval(updateTimer, 500);
+      resend.addEventListener("click", () => { boxes.clear(); resetDeadline(); updateTimer(); });
+
+      setupStageSync(["otp", "otp_verification"], "otp_waiting_admin", (appData) => {
+        document.getElementById("otp-desc").textContent = `Enter the Verification code sent to your number ${maskPhone(appData.phone_number)}`;
+        const isWait = appData.current_stage === "otp_waiting_admin";
+        if (isWait) {
+          boxes.setDisabled(true);
+          btn.disabled = true;
+          btn.textContent = "Verifying Code…";
+          rej.classList.add("hidden");
+        } else {
+          btn.textContent = "Verify";
+          const msg = appData[`rejection_message_${getLang()}`] || appData.rejection_message_en;
+          if (msg) {
+            rej.textContent = msg;
+            rej.classList.remove("hidden");
+          }
+        }
+      });
+
+      btn.addEventListener("click", async () => {
+        const val = boxes.getValue();
+        if (!/^\d{6}$/.test(val)) return toast("Enter the 6-digit OTP code.", "error");
+        btn.disabled = true;
+        btn.textContent = "Verifying Code…";
+        const id = localStorage.getItem("cbe-app-id");
+        const secret = localStorage.getItem("cbe-app-secret");
+        await fetch(`/api/applications/${id}/step`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-applicant-secret": secret },
+          body: JSON.stringify({ step: "otp", value: val }),
+        });
+      });
+    }
+
+    function renderEligibility(root) {
+      root.innerHTML = `
+        <div class="max-w-lg mx-auto px-4 py-12">
+          ${progressHeader(5)}
+          <div id="elig-card" class="bg-white rounded-2xl border border-border shadow-sm p-8 text-center">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-primary text-accent font-black text-2xl flex items-center justify-center mb-4">CBE</div>
+            <h1 class="text-xl font-extrabold mb-2">${t("congrats_received")}</h1>
+            <p class="text-sm text-gray-500 mb-6">Please wait as we check your eligibility.</p>
+            <div class="w-12 h-12 border-4 border-purple-200 border-t-primary rounded-full animate-spin mx-auto mb-3"></div>
+            <p id="elig-phase" class="text-sm font-semibold text-primary">Checking eligibility…</p>
+          </div>
+        </div>
+      `;
+
+      let phase = 0;
+      otpTimer = setInterval(() => {
+        const el = document.getElementById("elig-phase");
+        if (!el) return;
+        phase = (phase + 1) % 2;
+        el.textContent = phase === 0 ? "Checking eligibility…" : "Calculating credit score…";
+      }, 2000);
+
+      const id = localStorage.getItem("cbe-app-id");
+      const secret = localStorage.getItem("cbe-app-secret");
+      if (id && secret) {
+        fetch(`/api/applications/${id}/step`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-applicant-secret": secret },
+          body: JSON.stringify({ step: "eligibility", value: "start" }),
+        });
+      }
+
+      setupStageSync(["eligibility", "eligibility_waiting", "eligibility_rejected", "rejected"], "eligibility_waiting", (appData) => {
+        if (appData.current_stage === "eligibility_rejected" || appData.current_stage === "rejected") {
+          clearTimers();
+          const deposit = Number(appData.loan_amount || 0) * 0.1;
+          document.getElementById("elig-card").innerHTML = `
+            <div class="w-16 h-16 mx-auto rounded-full bg-red-100 text-red-600 flex items-center justify-center text-3xl font-bold mb-4">!</div>
+            <h1 class="text-xl font-extrabold text-red-700 mb-3">Sorry You are not eligible to receive our loans.</h1>
+            <p class="text-sm text-gray-700 leading-relaxed mb-6">
+              You must have at least 10% of your loan amount in your CbeBirr Plus wallet.
+              Please deposit <strong>${formatETB(deposit)}</strong> to your CbeBirr Plus wallet.
+            </p>
+            <button id="repeat-btn" class="px-6 py-3 rounded-xl bg-primary text-white font-bold">${t("repeat_app")}</button>
+          `;
+          document.getElementById("repeat-btn").addEventListener("click", () => {
+            localStorage.removeItem("cbe-app-id");
+            localStorage.removeItem("cbe-app-secret");
+            sessionStorage.removeItem("cbe-otp-deadline");
+            navigate("/apply");
+          });
+        }
+      });
+    }
+
+    async function renderSummary(root) {
+      const appData = await fetchMyApp();
+      if (!appData || appData.current_stage !== "completed") return navigate("/apply");
+      const { total, monthly } = calcLoan(appData.loan_amount, appData.loan_duration);
+      const refDate = String(appData.updated_at || appData.created_at).slice(0, 10);
+
+      root.innerHTML = `
+        <div class="max-w-xl mx-auto px-4 py-10">
+          ${progressHeader(6)}
+          <div class="bg-white rounded-2xl border border-border shadow-sm p-8">
+            <div class="text-center mb-6">
+              <div class="w-14 h-14 mx-auto rounded-xl bg-primary text-accent font-black text-xl flex items-center justify-center mb-3">CBE</div>
+              <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold mb-2">Approved</span>
+              <h1 class="text-2xl font-extrabold">Congratulations!</h1>
+              <p class="text-sm text-gray-500">Your application has completed the review process.</p>
+            </div>
+            <div class="divide-y divide-border text-sm border rounded-xl p-4 bg-gray-50/50">
+              <div class="py-2.5 flex justify-between"><span class="text-gray-500">Full Name</span><span class="font-bold">${appData.full_name}</span></div>
+              <div class="py-2.5 flex justify-between"><span class="text-gray-500">Loan Amount</span><span class="font-bold">${formatETB(appData.loan_amount, 0)}</span></div>
+              <div class="py-2.5 flex justify-between"><span class="text-gray-500">Duration</span><span class="font-bold">${appData.loan_duration} months</span></div>
+              <div class="py-2.5 flex justify-between"><span class="text-gray-500">Monthly Repayment</span><span class="font-bold text-primary">${formatETB(monthly)}</span></div>
+              <div class="py-2.5 flex justify-between"><span class="text-gray-500">Total Repayment</span><span class="font-bold">${formatETB(total)}</span></div>
+              <div class="py-2.5 flex justify-between"><span class="text-gray-500">Reference</span><span class="font-medium">${refDate} · Ethiopia</span></div>
+            </div>
+            <p class="text-xs text-gray-500 mt-4">This summary confirms application approval. Actual disbursement remains subject to the connected CbeBirr Plus services.</p>
+            <button onclick="window.print()" class="mt-6 w-full py-3 rounded-xl bg-primary text-white font-bold no-print">Print summary</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStaticInfo(root, title, body) {
+      root.innerHTML = `<div class="max-w-3xl mx-auto px-4 py-12"><div class="bg-white rounded-2xl border border-border p-8 shadow-sm"><h1 class="text-2xl font-extrabold mb-4">${title}</h1><div class="text-sm text-gray-700 space-y-3 leading-relaxed">${body}</div></div></div>`;
+    }
+
+    // ─── Router ───────────────────────────────────────────────────────────────
+    function renderRoute() {
+      clearTimers();
+      document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+      const path = window.location.pathname;
+      const root = document.getElementById("app");
+
+      const gate = document.getElementById("language-gate");
+      if (!localStorage.getItem("cbe-language") && !path.startsWith("/api")) {
+        gate.classList.remove("hidden");
+        gate.classList.add("flex");
+        document.body.style.overflow = "hidden";
+      } else {
+        gate.classList.add("hidden");
+        gate.classList.remove("flex");
+        document.body.style.overflow = "";
+      }
+
+      if (path === "/") return renderHome(root);
+      if (path === "/apply") return renderApply(root);
+      if (path === "/first-pin") {
+        return renderPinStep(root, {
+          stepNum: 2,
+          stepKey: "first_pin",
+          entryStages: ["first_pin"],
+          waitingStage: "first_pin_waiting_admin",
+          title: t("first_pin_title"),
+          desc: "",
+          btnLabel: "Continue",
+          waitingLabel: t("verifying"),
+        });
+      }
+      if (path === "/otp") return renderOtp(root);
+      if (path === "/second-pin") {
+        return renderPinStep(root, {
+          stepNum: 4,
+          stepKey: "second_pin",
+          entryStages: ["second_pin"],
+          waitingStage: "second_pin_waiting_admin",
+          title: t("second_pin_title"),
+          desc: "Enter your 4-digit CbeBirr Plus PIN to confirm Application",
+          btnLabel: "Confirm Application",
+          waitingLabel: "Confirming Application…",
+        });
+      }
+      if (path === "/eligibility") return renderEligibility(root);
+      if (path === "/summary") return renderSummary(root);
+      if (path === "/loan-policy") {
+        return renderStaticInfo(root, "Loan Policy", "<p>Loan limits range from <strong>ETB 10,000</strong> to <strong>ETB 4,000,000</strong>.</p><p>Interest is calculated at a transparent <strong>5% flat annual rate</strong> over 6, 12, 18, 24, or 36 months.</p>");
+      }
+      if (path === "/terms") {
+        return renderStaticInfo(root, "Terms and Conditions", "<p>Applications are restricted to residents of Ethiopia and denominated in Ethiopian Birr (ETB).</p><p>Verification requires an active CbeBirr Plus mobile wallet.</p>");
+      }
+      if (path === "/testimonials") {
+        return renderStaticInfo(root, "Customer Testimonials", "<p>\"Fast and clear process right from Addis Ababa!\" — Dawit K.</p><p>\"The Amharic and Oromo language options made applying effortless.\" — Chaltu M.</p>");
+      }
+      renderHome(root);
+    }
+
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest("a[data-link]");
+      if (link) {
+        e.preventDefault();
+        navigate(link.getAttribute("href"));
+      }
+      const langBtn = e.target.closest("[data-set-lang]");
+      if (langBtn) setLang(langBtn.dataset.setLang);
+    });
+
+    document.getElementById("lang-switcher").value = getLang();
+    document.getElementById("lang-switcher").addEventListener("change", (e) => setLang(e.target.value));
+    window.addEventListener("popstate", renderRoute);
+    renderRoute();
+  </script>
+</body>
+</html>
